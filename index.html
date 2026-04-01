@@ -1,0 +1,625 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+
+.page { padding: 0 0 2rem; }
+
+.nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.nav-btn { font-size: 12px; padding: 6px 14px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all .15s; }
+.nav-btn:hover { background: var(--color-background-secondary); }
+.nav-btn.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.family-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: var(--border-radius-lg); margin-bottom: 1.5rem; }
+.family-title { font-size: 15px; font-weight: 500; }
+.family-meta { font-size: 12px; opacity: .75; }
+.f1-header { background: var(--color-background-warning); border: 0.5px solid var(--color-border-warning); color: var(--color-text-warning); }
+.f2-header { background: var(--color-background-info); border: 0.5px solid var(--color-border-info); color: var(--color-text-info); }
+.f3-header { background: var(--color-background-success); border: 0.5px solid var(--color-border-success); color: var(--color-text-success); }
+
+.email-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; margin-bottom: 1.5rem; }
+@media (max-width: 600px) { .email-grid { grid-template-columns: minmax(0,1fr); } }
+
+.email-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; cursor: pointer; transition: border-color .15s; }
+.email-card:hover { border-color: var(--color-border-primary); }
+.email-card.open { border-color: var(--color-border-secondary); }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.card-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.card-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.badge-todo { background: var(--color-background-danger); color: var(--color-text-danger); }
+.badge-done { background: var(--color-background-success); color: var(--color-text-success); }
+.card-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; margin-bottom: 10px; }
+.card-targets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.target-pill { font-size: 11px; padding: 2px 8px; border-radius: 10px; border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+.expand-btn { font-size: 11px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 4px; }
+.expand-btn svg { width: 12px; height: 12px; transition: transform .2s; }
+.email-card.open .expand-btn svg { transform: rotate(180deg); }
+
+.detail-panel { display: none; margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--color-border-tertiary); }
+.email-card.open .detail-panel { display: block; }
+
+.detail-section { margin-bottom: 14px; }
+.detail-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+.detail-row { font-size: 12px; color: var(--color-text-primary); line-height: 1.6; }
+.detail-row span { color: var(--color-text-secondary); }
+
+.struct-block { border-left: 2px solid var(--color-border-secondary); padding: 6px 10px; margin-bottom: 6px; }
+.struct-block-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 2px; }
+.struct-block-content { font-size: 12px; color: var(--color-text-primary); line-height: 1.5; }
+
+.redflag { background: var(--color-background-danger); border: 0.5px solid var(--color-border-danger); border-radius: var(--border-radius-md); padding: 8px 10px; font-size: 12px; color: var(--color-text-danger); line-height: 1.5; margin-bottom: 6px; }
+.redflag::before { content: "Red flag — "; font-weight: 500; }
+
+.cta-block { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px 10px; font-size: 12px; color: var(--color-text-primary); line-height: 1.5; margin-bottom: 4px; }
+.cta-label { font-weight: 500; }
+
+.persona-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.persona-chip { font-size: 11px; padding: 3px 9px; border-radius: 10px; background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-tertiary); }
+
+.checklist { list-style: none; }
+.checklist li { font-size: 12px; color: var(--color-text-primary); padding: 4px 0; display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
+.checklist li::before { content: ""; width: 14px; height: 14px; border: 0.5px solid var(--color-border-secondary); border-radius: 3px; flex-shrink: 0; margin-top: 1px; }
+
+.global-section { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 18px; margin-bottom: 1rem; }
+.global-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; color: var(--color-text-primary); }
+
+.rule-row { display: flex; gap: 10px; margin-bottom: 8px; align-items: flex-start; }
+.rule-num { width: 20px; height: 20px; border-radius: 50%; background: var(--color-text-primary); color: var(--color-background-primary); font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.rule-text { font-size: 12px; color: var(--color-text-primary); line-height: 1.6; }
+
+.matrix-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.matrix-table th { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-align: left; padding: 6px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.matrix-table td { padding: 8px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); vertical-align: top; line-height: 1.5; }
+.matrix-table tr:last-child td { border-bottom: none; }
+.matrix-table td:first-child { font-weight: 500; white-space: nowrap; }
+
+.legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-secondary); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.dot-purple { background: #7F77DD; }
+.dot-green { background: #1D9E75; }
+.dot-amber { background: #BA7517; }
+.dot-coral { background: #D85A30; }
+</style>
+
+<div class="page">
+  <div class="nav">
+    <button class="nav-btn active" onclick="showSection('overview')">Vue d'ensemble</button>
+    <button class="nav-btn" onclick="showSection('f1')">F1 — Marketing</button>
+    <button class="nav-btn" onclick="showSection('f2')">F2 — Officiel / Admin</button>
+    <button class="nav-btn" onclick="showSection('f3')">F3 — Événementiel</button>
+    <button class="nav-btn" onclick="showSection('global')">Charte globale</button>
+    <button class="nav-btn" onclick="showSection('personas')">Personas</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="section active" id="section-overview">
+    <div style="margin-bottom: 1.5rem;">
+      <p style="font-size: 13px; color: var(--color-text-secondary); line-height: 1.7;">Architecture complète du programme email Orisha Real Estate — 3 familles, 9 types d'emails, 4 cibles métier. Cliquez sur un type d'email pour afficher l'architecture bloc par bloc.</p>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot dot-purple"></div>Clients actifs</div>
+      <div class="legend-item"><div class="legend-dot dot-green"></div>Prospects / Leads</div>
+      <div class="legend-item"><div class="legend-dot dot-amber"></div>Churns / Inactifs</div>
+      <div class="legend-item"><div class="legend-dot dot-coral"></div>Partenaires</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: minmax(0,1fr); gap: 12px;">
+      <div style="border: 0.5px solid var(--color-border-warning); border-radius: var(--border-radius-lg); padding: 14px; cursor:pointer;" onclick="showSection('f1')">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:14px; font-weight:500; color: var(--color-text-warning);">F1 — "On vous apporte de la valeur"</span>
+          <span style="font-size:12px; color: var(--color-text-secondary);">5 types · Marketing produit</span>
+        </div>
+        <p style="font-size:12px; color: var(--color-text-secondary);">Nouveauté produit · Annonce partenariat · Cross-sell / Up-sell · Newsletter clients · Newsletter prospects</p>
+      </div>
+      <div style="border: 0.5px solid var(--color-border-info); border-radius: var(--border-radius-lg); padding: 14px; cursor:pointer;" onclick="showSection('f2')">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:14px; font-weight:500; color: var(--color-text-info);">F2 — "C'est important, lisez ça"</span>
+          <span style="font-size:12px; color: var(--color-text-secondary);">2 types · Transactionnel / Admin</span>
+        </div>
+        <p style="font-size:12px; color: var(--color-text-secondary);">Communication ADV / CSM · Mise à jour portail / technique</p>
+      </div>
+      <div style="border: 0.5px solid var(--color-border-success); border-radius: var(--border-radius-lg); padding: 14px; cursor:pointer;" onclick="showSection('f3')">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:14px; font-weight:500; color: var(--color-text-success);">F3 — "On vous invite quelque part"</span>
+          <span style="font-size:12px; color: var(--color-text-secondary);">2 types · Événementiel</span>
+        </div>
+        <p style="font-size:12px; color: var(--color-text-secondary);">Événement physique (1st / 3rd party) · Webinar / Démo live</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- F1 -->
+  <div class="section" id="section-f1">
+    <div class="family-header f1-header">
+      <div class="family-title">F1 — "On vous apporte de la valeur"</div>
+      <div class="family-meta">Marketing produit · Design riche · CTA Sunglow</div>
+    </div>
+
+    <div class="email-grid">
+
+      <!-- NOUVEAUTE PRODUIT -->
+      <div class="email-card" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-title">Nouveauté produit</div>
+          <div class="card-badge badge-done">À construire</div>
+        </div>
+        <div class="card-desc">Annoncer une nouvelle feature ou un nouveau produit. Générer de l'adoption.</div>
+        <div class="card-targets">
+          <span class="target-pill">Clients actifs</span>
+          <span class="target-pill">Prospects</span>
+        </div>
+        <div class="expand-btn">Voir l'architecture <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="detail-panel">
+          <div class="detail-section">
+            <div class="detail-label">Objet & Pré-header</div>
+            <div class="detail-row"><span>Objet :</span> Bénéfice métier immédiat + chiffre clé (ex : "Gérez 30% de lots en plus sans effort supplémentaire")</div>
+            <div class="detail-row"><span>Pré-header :</span> Compléter l'objet avec la promesse temporelle ou la preuve (ex : "Disponible dès aujourd'hui dans votre espace Syndic")</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Émetteur</div>
+            <div class="detail-row">L'équipe Orisha [Nom Produit] — jamais nominatif</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Structure narrative</div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 1 — Header</div><div class="struct-block-content">Logo + visuel feature (screen ou illustration). Fond blanc. Titre accrocheur (douleur métier résolue).</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 2 — Douleur (2-3 lignes)</div><div class="struct-block-content">La situation pénible que connaît le lecteur aujourd'hui. Vocabulaire persona-spécifique (ex. : "Relances manuelles", "Mandats perdus").</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 3 — Solution Orisha</div><div class="struct-block-content">Présentation de la feature en mode bénéfice, pas technique. 1 visuel produit. 3 bullet points max.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 4 — Preuve sociale</div><div class="struct-block-content">Chiffre clé OU citation client (1 seule). Optionnel : logo client si droit d'utilisation.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 5 — CTA principal</div><div class="struct-block-content">Bouton Sunglow plein → LP Salesforce avec formulaire. Texte CTA : verbe d'action + bénéfice ("Simplifier ma gestion").</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 6 — Footer</div><div class="struct-block-content">Désabonnement par typologie · Lien support · Mentions légales.</div></div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Longueur cible</div>
+            <div class="detail-row">150–250 mots · Scannable en 3 secondes</div>
+          </div>
+          <div class="redflag">Ne jamais mélanger deux cibles métier dans le même envoi (ex : parler de copro à un agent transac)</div>
+          <div class="cta-block"><span class="cta-label">Bouton :</span> Sunglow plein · "Découvrir [feature]" ou "[Bénéfice métier]" · Vers LP Salesforce</div>
+        </div>
+      </div>
+
+      <!-- ANNONCE PARTENARIAT -->
+      <div class="email-card" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-title">Annonce partenariat</div>
+          <div class="card-badge badge-done">À construire</div>
+        </div>
+        <div class="card-desc">Présenter une intégration co-construite et son bénéfice immédiat.</div>
+        <div class="card-targets">
+          <span class="target-pill">Clients actifs</span>
+        </div>
+        <div class="expand-btn">Voir l'architecture <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="detail-panel">
+          <div class="detail-section">
+            <div class="detail-label">Objet & Pré-header</div>
+            <div class="detail-row"><span>Objet :</span> "[Partenaire] + Orisha : ce que ça change pour vous"</div>
+            <div class="detail-row"><span>Pré-header :</span> Bénéfice opérationnel direct (ex : "Plus besoin de ressaisir vos données dans deux outils")</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Émetteur</div>
+            <div class="detail-row">L'équipe Orisha [Nom Produit]</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Structure narrative</div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 1 — Header co-brandé</div><div class="struct-block-content">Logo Orisha + Logo partenaire. Visuel illustration connexion.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 2 — Contexte</div><div class="struct-block-content">Pourquoi ce partenariat existe. Problème concret qu'il résout.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 3 — Ce que vous gagnez</div><div class="struct-block-content">3 bénéfices max, en bullet courts. Vocabulaire métier du segment cible.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 4 — Activation</div><div class="struct-block-content">Comment activer l'intégration (étape simple). CTA Sunglow vers LP dédiée.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 5 — Footer</div><div class="struct-block-content">Désabonnement typologie · Support · Mentions légales.</div></div>
+          </div>
+          <div class="redflag">Ne pas annoncer un partenariat B2B sans avoir validé que la cible utilise l'outil partenaire</div>
+          <div class="cta-block"><span class="cta-label">Bouton :</span> Sunglow plein · "Activer l'intégration" · Vers LP Salesforce</div>
+        </div>
+      </div>
+
+      <!-- CROSS-SELL / UP-SELL -->
+      <div class="email-card" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-title">Cross-sell / Up-sell</div>
+          <div class="card-badge badge-done">À construire</div>
+        </div>
+        <div class="card-desc">Proposer un produit complémentaire à une cible précise. Orienté ROI.</div>
+        <div class="card-targets">
+          <span class="target-pill">Clients actifs</span>
+          <span class="target-pill">Churns</span>
+        </div>
+        <div class="expand-btn">Voir l'architecture <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="detail-panel">
+          <div class="detail-section">
+            <div class="detail-label">Objet & Pré-header</div>
+            <div class="detail-row"><span>Objet :</span> Question ou tension ROI (ex : "Combien vous coûte votre process de relance actuel ?")</div>
+            <div class="detail-row"><span>Pré-header :</span> Réponse partielle qui pousse à ouvrir (ex : "Nos clients Syndic économisent en moyenne 4h/semaine")</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Émetteur</div>
+            <div class="detail-row">L'équipe Orisha [Nom Produit] · Segment ultra-précis requis</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Structure narrative</div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 1 — Header tension</div><div class="struct-block-content">Chiffre ou situation qui crée un inconfort (pas catastrophiste). Fond blanc.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 2 — Diagnostic</div><div class="struct-block-content">"Vous utilisez déjà [Produit A]. Mais saviez-vous que [Produit B] vous permettrait de..."</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 3 — ROI concret</div><div class="struct-block-content">Calcul simple ou gain chiffré. Preuve via client similaire si possible.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 4 — Offre / Démo</div><div class="struct-block-content">Invitation à une démo ou essai. CTA Sunglow vers LP Salesforce.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 5 — Footer</div><div class="struct-block-content">Désabonnement · Support · Mentions légales.</div></div>
+          </div>
+          <div class="redflag">Bannir "Promotion", "Offre spéciale", "Remise" — préférer "Levier de croissance", "Accompagnement"</div>
+          <div class="cta-block"><span class="cta-label">Bouton :</span> Sunglow plein · "Booster ma performance" · Vers LP Salesforce</div>
+        </div>
+      </div>
+
+      <!-- NEWSLETTER CLIENTS -->
+      <div class="email-card" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-title">Newsletter clients</div>
+          <div class="card-badge badge-done">À construire</div>
+        </div>
+        <div class="card-desc">Entretenir la relation, partager actus produit + contenu utile. Fidélisation.</div>
+        <div class="card-targets">
+          <span class="target-pill">Clients actifs</span>
+        </div>
+        <div class="expand-btn">Voir l'architecture <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="detail-panel">
+          <div class="detail-section">
+            <div class="detail-label">Objet & Pré-header</div>
+            <div class="detail-row"><span>Objet :</span> Format récurrent reconnaissable (ex : "Orisha Syndic — l'essentiel de [Mois]")</div>
+            <div class="detail-row"><span>Pré-header :</span> Le contenu le plus utile de l'édition (pas un résumé générique)</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Émetteur</div>
+            <div class="detail-row">L'équipe Orisha [Nom Produit] · Cadence mensuelle recommandée</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Structure narrative</div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 1 — Édito bref</div><div class="struct-block-content">1 paragraphe de contexte métier ou actu réglementation. Ton proche, pas commercial.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 2 — Feature du mois</div><div class="struct-block-content">1 nouveauté ou amélioration produit. 1 visuel. 1 CTA secondaire.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 3 — Contenu utile</div><div class="struct-block-content">1 conseil pratique ou cas d'usage. Pas d'upsell ici. Pur apport de valeur.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 4 — Chiffre ou tendance</div><div class="struct-block-content">1 donnée marché immo utile à leur quotidien. Sources fiables uniquement.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 5 — CTA principal</div><div class="struct-block-content">Vers ressource complète ou feature. Sunglow.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 6 — Footer</div><div class="struct-block-content">Désabonnement typologie · Support · Mentions légales.</div></div>
+          </div>
+          <div class="redflag">Bannir le mot "Newsletter" dans l'objet ou le pré-header — trop générique et ennuyeux</div>
+          <div class="cta-block"><span class="cta-label">Bouton :</span> Sunglow plein · "Voir la nouveauté" ou "Lire l'article" · Vers LP ou ressource</div>
+        </div>
+      </div>
+
+      <!-- NEWSLETTER PROSPECTS -->
+      <div class="email-card" style="grid-column: 1 / -1;" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-title">Newsletter prospects</div>
+          <div class="card-badge badge-done">À construire</div>
+        </div>
+        <div class="card-desc">Nurturing long terme. Contenu éducatif, success stories, tendances marché immo. Pas de features, pas d'upsell.</div>
+        <div class="card-targets">
+          <span class="target-pill">Prospects</span>
+          <span class="target-pill">Leads non convertis</span>
+        </div>
+        <div class="expand-btn">Voir l'architecture <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="detail-panel">
+          <div class="detail-section">
+            <div class="detail-label">Objet & Pré-header</div>
+            <div class="detail-row"><span>Objet :</span> Question ou insight marché (ex : "Pourquoi les syndics perdent en moyenne 6h/semaine sur des tâches évitables ?")</div>
+            <div class="detail-row"><span>Pré-header :</span> Teaser du contenu le plus percutant (chiffre ou promesse de réponse)</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Émetteur</div>
+            <div class="detail-row">L'équipe Orisha · Positionnement expert secteur, pas commercial</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Structure narrative</div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 1 — Insight marché</div><div class="struct-block-content">Donnée ou tendance qui crée de la curiosité. Positionne Orisha comme expert.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 2 — Success story</div><div class="struct-block-content">Témoignage anonymisé ou cas client (segment similaire au prospect). Résultat concret.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 3 — Ressource utile</div><div class="struct-block-content">Guide, checklist ou article à valeur ajoutée. Pas de démo, pas d'offre commerciale.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 4 — CTA doux</div><div class="struct-block-content">Invitation non-pressante (ex : "Voir comment d'autres syndics ont résolu ça"). LP informationnelle.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 5 — Footer</div><div class="struct-block-content">Désabonnement typologie · Mentions légales.</div></div>
+          </div>
+          <div class="redflag">Ne jamais inclure de prix, de démo commerciale ou de feature produit dans cet email</div>
+          <div class="cta-block"><span class="cta-label">Bouton :</span> Sunglow plein · "Télécharger le guide" ou "Voir l'étude" · Vers LP informationnelle Salesforce</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- F2 -->
+  <div class="section" id="section-f2">
+    <div class="family-header f2-header">
+      <div class="family-title">F2 — "C'est important, lisez ça"</div>
+      <div class="family-meta">Transactionnel / Admin · Design sobre · Confiance avant tout</div>
+    </div>
+
+    <div class="email-grid">
+
+      <!-- COMM ADV CSM -->
+      <div class="email-card" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-title">Communication ADV / CSM</div>
+          <div class="card-badge badge-done">À construire</div>
+        </div>
+        <div class="card-desc">Infos contractuelles, tarifaires, comptables. Doit inspirer confiance immédiatement.</div>
+        <div class="card-targets">
+          <span class="target-pill">Clients actifs</span>
+        </div>
+        <div class="expand-btn">Voir l'architecture <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="detail-panel">
+          <div class="detail-section">
+            <div class="detail-label">Objet & Pré-header</div>
+            <div class="detail-row"><span>Objet :</span> Factuel et daté (ex : "Évolution tarifaire — applicable au 1er septembre 2025")</div>
+            <div class="detail-row"><span>Pré-header :</span> Résumé de l'action requise ou de la date clé</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Émetteur — Nominatif obligatoire</div>
+            <div class="detail-row">Prénom Nom, Titre (ex : Marie D., Directrice Relation Client). Jamais "L'équipe".</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Structure narrative</div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 1 — Header sobre</div><div class="struct-block-content">Logo Orisha centré. Fond blanc. Aucun visuel marketing. Titre informatif direct.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 2 — Fait majeur</div><div class="struct-block-content">1 paragraphe. Ce qui change. Date d'application. Montants si applicable.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 3 — Détail (si nécessaire)</div><div class="struct-block-content">Tableau simple ou liste. Conditions applicables. Clarté totale, aucune ambiguïté.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 4 — Contact direct</div><div class="struct-block-content">Adresse email ou numéro du référent ADV/CSM. Pas de LP, pas de formulaire.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 5 — Signature nominative</div><div class="struct-block-content">Prénom Nom · Titre exact · Coordonnées directes.</div></div>
+          </div>
+          <div class="redflag">Zéro marketing pour "atténuer" une mauvaise nouvelle — bannir "profitez-en pour...", "par ailleurs..."</div>
+          <div class="redflag">Bannir "Désolé", "Malheureusement" — préférer "Dans le cadre de l'évolution de nos services"</div>
+          <div class="cta-block"><span class="cta-label">Bouton (si nécessaire) :</span> Outline Indigo · "Contacter mon référent" · Vers email direct ou page support · Aucun lien de désabonnement (email contractuel)</div>
+        </div>
+      </div>
+
+      <!-- MISE A JOUR TECHNIQUE -->
+      <div class="email-card" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-title">Mise à jour portail / technique</div>
+          <div class="card-badge badge-done">À construire</div>
+        </div>
+        <div class="card-desc">Migrations, changements d'accès, mises à jour importantes. Ton opérationnel, date butoir visible.</div>
+        <div class="card-targets">
+          <span class="target-pill">Clients actifs</span>
+        </div>
+        <div class="expand-btn">Voir l'architecture <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="detail-panel">
+          <div class="detail-section">
+            <div class="detail-label">Objet & Pré-header</div>
+            <div class="detail-row"><span>Objet :</span> "[Action requise] avant le [date]" ou "Mise à jour de votre accès [Produit] — [Date]"</div>
+            <div class="detail-row"><span>Pré-header :</span> Ce que le client doit faire et dans quel délai (1 phrase max)</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Émetteur — Nominatif obligatoire</div>
+            <div class="detail-row">Prénom Nom, Titre technique ou CSM référent.</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Structure narrative</div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 1 — Header avec date butoir visible</div><div class="struct-block-content">Logo + Bandeau date (ex : "À faire avant le 30 juin"). Fond blanc. Design sobre.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 2 — Ce qui change</div><div class="struct-block-content">Description factuelle de la mise à jour. Impact pour l'utilisateur. Durée d'indisponibilité si applicable.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 3 — Ce que le client doit faire</div><div class="struct-block-content">Étapes numérotées (3 max). Très concrètes. Screenshots si possible.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 4 — Support</div><div class="struct-block-content">Contact direct si besoin d'assistance. Pas de formulaire, accès immédiat.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 5 — Signature nominative</div><div class="struct-block-content">Prénom Nom · Titre · Coordonnées.</div></div>
+          </div>
+          <div class="redflag">Ne pas noyer l'information critique dans trop de texte — la date butoir doit être visible sans scroller</div>
+          <div class="cta-block"><span class="cta-label">Bouton :</span> Outline Indigo · "Accéder à mon espace" ou "Consulter le guide" · Lien direct (pas LP) · Aucun désabonnement</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- F3 -->
+  <div class="section" id="section-f3">
+    <div class="family-header f3-header">
+      <div class="family-title">F3 — "On vous invite quelque part"</div>
+      <div class="family-meta">Événementiel · Design daté · Sentiment d'exclusivité</div>
+    </div>
+
+    <div class="email-grid">
+
+      <!-- EVENT PHYSIQUE -->
+      <div class="email-card" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-title">Événement physique (1st / 3rd party)</div>
+          <div class="card-badge badge-done">À construire</div>
+        </div>
+        <div class="card-desc">Salon, conférence, afterwork. Date + lieu + programme = les 3 infos critiques.</div>
+        <div class="card-targets">
+          <span class="target-pill">Clients actifs</span>
+          <span class="target-pill">Prospects</span>
+          <span class="target-pill">Partenaires</span>
+        </div>
+        <div class="expand-btn">Voir l'architecture <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="detail-panel">
+          <div class="detail-section">
+            <div class="detail-label">Objet & Pré-header</div>
+            <div class="detail-row"><span>Objet :</span> "Vous êtes invité · [Nom événement] · [Date courte]"</div>
+            <div class="detail-row"><span>Pré-header :</span> Lieu + promesse de l'event en 1 ligne (ex : "Paris · Échangez avec 200 professionnels de la gestion locative")</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Émetteur</div>
+            <div class="detail-row">L'équipe Orisha [Nom Produit] · Ton chaleureux mais professionnel</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Structure narrative</div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 1 — Bandeau Date / Lieu / Heure</div><div class="struct-block-content">Fond Sunglow ou couleur événement. Date grande, lisible. Lieu exact. Heure de début.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 2 — Promesse de l'événement</div><div class="struct-block-content">Pourquoi venir. Ce que le participant va en retirer. Ton exclusif et concret.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 3 — Programme</div><div class="struct-block-content">3-5 temps forts. Format horaire si possible. Intervenants si pertinent.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 4 — Infos pratiques</div><div class="struct-block-content">Accès, parking, dress code si applicable. Nombre de places limité si vrai.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 5 — CTA inscription</div><div class="struct-block-content">Bouton Sunglow → LP Salesforce avec formulaire d'inscription (scoring).</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 6 — Footer</div><div class="struct-block-content">Désabonnement événementiel · Mentions légales.</div></div>
+          </div>
+          <div class="redflag">Ne pas envoyer sans avoir validé la disponibilité des places — gérer le cas "liste d'attente"</div>
+          <div class="cta-block"><span class="cta-label">Bouton :</span> Sunglow plein · "Je réserve ma place" · Vers LP inscription Salesforce</div>
+        </div>
+      </div>
+
+      <!-- WEBINAR / DEMO LIVE -->
+      <div class="email-card" onclick="toggleCard(this)">
+        <div class="card-top">
+          <div class="card-title">Webinar / Démo live</div>
+          <div class="card-badge badge-done">À construire</div>
+        </div>
+        <div class="card-desc">Webinar, démo live, table ronde online. Même logique date + programme + inscription.</div>
+        <div class="card-targets">
+          <span class="target-pill">Clients actifs</span>
+          <span class="target-pill">Prospects</span>
+        </div>
+        <div class="expand-btn">Voir l'architecture <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="detail-panel">
+          <div class="detail-section">
+            <div class="detail-label">Objet & Pré-header</div>
+            <div class="detail-row"><span>Objet :</span> "[Sujet concret] — Webinar gratuit · [Date]" — Pas "Webinar Orisha"</div>
+            <div class="detail-row"><span>Pré-header :</span> Durée + promesse de résultat (ex : "45 min pour transformer votre gestion des impayés")</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Émetteur</div>
+            <div class="detail-row">L'équipe Orisha [Nom Produit]</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-label">Structure narrative</div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 1 — Bandeau Date / Heure / Durée</div><div class="struct-block-content">Format visuel clair. Fuseau horaire précisé. Disponible en replay ? Le mentionner.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 2 — Ce que vous allez apprendre</div><div class="struct-block-content">3 points concrets. Résultats attendus, pas sujets abstraits ("Vous repartirez avec...")</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 3 — Intervenant(s)</div><div class="struct-block-content">Photo + Prénom Nom + Titre. Crédibilité = clé de conversion.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 4 — CTA inscription</div><div class="struct-block-content">Bouton Sunglow → LP inscription Salesforce. Lien direct vers outil visio si déjà connu.</div></div>
+            <div class="struct-block"><div class="struct-block-label">Bloc 5 — Footer</div><div class="struct-block-content">Désabonnement événementiel · Mentions légales · Lien replay si applicable.</div></div>
+          </div>
+          <div class="redflag">Ne pas appeler ça "Webinar Orisha" dans l'objet — mettre le sujet métier en avant, pas la marque</div>
+          <div class="cta-block"><span class="cta-label">Bouton :</span> Sunglow plein · "M'inscrire — c'est gratuit" ou "Réserver ma place" · Vers LP Salesforce</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- GLOBAL -->
+  <div class="section" id="section-global">
+    <div class="global-section">
+      <div class="global-title">Charte transverse — règles applicables à 100% des envois</div>
+      <div class="rule-row"><div class="rule-num">1</div><div class="rule-text"><strong>Vouvoiement systématique</strong> — Distance conseil et respect métier. Jamais de tutoiement, même en ton "chaleureux".</div></div>
+      <div class="rule-row"><div class="rule-num">2</div><div class="rule-text"><strong>Job-to-be-done</strong> — On ne vend pas une option, on résout un problème quotidien. "Finies les relances manuelles" > "Découvrez notre module de relances".</div></div>
+      <div class="rule-row"><div class="rule-num">3</div><div class="rule-text"><strong>HTML prioritaire</strong> — Jamais d'email full-image. Alt-text obligatoire sur tous les visuels. Lisible sans images activées.</div></div>
+      <div class="rule-row"><div class="rule-num">4</div><div class="rule-text"><strong>Zéro lien direct commercial</strong> — Toujours passer par une Landing Page Salesforce avec formulaire pour le scoring. Jamais de lien "mailto: un commercial".</div></div>
+      <div class="rule-row"><div class="rule-num">5</div><div class="rule-text"><strong>Vision 3 secondes</strong> — L'info clé (prix, date, bénéfice) doit être visible sans scroller. Hiérarchie visuelle stricte.</div></div>
+    </div>
+
+    <div class="global-section">
+      <div class="global-title">Design system — code couleur</div>
+      <table class="matrix-table">
+        <thead><tr><th>Couleur</th><th>Usage</th><th>Signification</th></tr></thead>
+        <tbody>
+          <tr><td>Indigo</td><td>Header & Boutons F2 (Admin/Transac)</td><td>Sécurité, institutionnel, officiel</td></tr>
+          <tr><td>Sunglow</td><td>Boutons CTA F1 (Mkt) & Bandeau Date F3 (Event)</td><td>Action, valeur, opportunité</td></tr>
+          <tr><td>Blanc</td><td>Fond de header (F1 & F3)</td><td>Sobriété, clarté, modernité</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="global-section">
+      <div class="global-title">Lexique des interdits</div>
+      <div style="display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px;">
+        <div>
+          <div class="detail-label" style="margin-bottom:8px;">F2 — Bannir</div>
+          <div class="redflag" style="margin-bottom:6px;">"Désolé", "Malheureusement", "On a dû..."</div>
+          <div class="cta-block">Préférer : "Dans le cadre de l'évolution de nos services", "Applicable dès le..."</div>
+        </div>
+        <div>
+          <div class="detail-label" style="margin-bottom:8px;">F1 — Bannir</div>
+          <div class="redflag" style="margin-bottom:6px;">"Vente", "Acheter", "Promotion", "Newsletter"</div>
+          <div class="cta-block">Préférer : "Optimisation", "Accompagnement", "Levier de croissance"</div>
+        </div>
+        <div style="grid-column: 1/-1;">
+          <div class="detail-label" style="margin-bottom:8px;">Général — Toujours bannir</div>
+          <div class="redflag">"Cliquer ici" (trop pauvre) · "Newsletter" (trop ennuyeux) · Tout mélange de deux segments métier dans un même envoi</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="global-section">
+      <div class="global-title">Check-list finale avant envoi</div>
+      <ul class="checklist">
+        <li>Segmentation — le contenu parle-t-il le langage de la cible (Syndic vs Agent vs Mandataire vs Notaire) ?</li>
+        <li>Vision 3 secondes — l'info clé est-elle visible sans scroller ?</li>
+        <li>Code couleur — suis-je dans la bonne famille (Indigo vs Sunglow) ?</li>
+        <li>Pré-header — complète-t-il l'objet sans le répéter ?</li>
+        <li>Émetteur — nominatif pour F2, collectif pour F1/F3 ?</li>
+        <li>LP Salesforce — le CTA pointe vers un formulaire de scoring, pas un email direct ?</li>
+        <li>Désabonnement — présent en F1/F3, absent en F2 (contractuel) ?</li>
+        <li>Red flags — aucun mot interdit n'a glissé dans le texte ?</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PERSONAS -->
+  <div class="section" id="section-personas">
+    <table class="matrix-table" style="margin-bottom: 1.5rem;">
+      <thead>
+        <tr>
+          <th>Persona</th>
+          <th>Vocabulaire clé</th>
+          <th>Douleur principale</th>
+          <th>CTA idéal</th>
+          <th>Produit Orisha</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Syndic / ADB</td>
+          <td>Conformité, Lots, Apaisement, Rigueur, Impayés</td>
+          <td>L'urgence constante, la gestion des impayés, la pression réglementaire</td>
+          <td>"Simplifier ma gestion"</td>
+          <td>Orisha Syndic</td>
+        </tr>
+        <tr>
+          <td>Agent / Réseau</td>
+          <td>Mandats, Performance, Conversion, CA, Exclusif</td>
+          <td>La peur de rater un mandat exclusif, la concurrence terrain</td>
+          <td>"Booster mes mandats"</td>
+          <td>Orisha Transaction</td>
+        </tr>
+        <tr>
+          <td>Mandataire</td>
+          <td>Autonomie, Mobilité, Réactivité, Terrain</td>
+          <td>Tout gérer seul, sans back-office, depuis le terrain</td>
+          <td>"Gagner du temps"</td>
+          <td>Orisha Transaction</td>
+        </tr>
+        <tr>
+          <td>Gestionnaire locatif</td>
+          <td>Quittances, Révision, Entrée/sortie, États des lieux</td>
+          <td>Le volume de tâches répétitives, la gestion des départs/arrivées</td>
+          <td>"Automatiser ma gestion"</td>
+          <td>Orisha Gestion Locative</td>
+        </tr>
+        <tr>
+          <td>Notaire / Justice</td>
+          <td>Valeur probante, Déontologie, Sécurisation, Formalisme</td>
+          <td>La sécurité juridique et le formalisme des échanges</td>
+          <td>"Consulter le protocole"</td>
+          <td>Transverse / suite</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="global-section">
+      <div class="global-title">Règle de segmentation critique</div>
+      <div style="font-size: 13px; color: var(--color-text-primary); line-height: 1.7;">
+        Chaque email doit être rédigé pour <strong>un seul persona</strong>. Un email Syndic ne doit jamais parler de mandats. Un email Transaction ne doit jamais parler de copropriété. En cas de contenu cross-produits, créer des variantes distinctes par cible — jamais de "valable pour tous" qui dilue le message et crée de la confusion métier.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  const btns = document.querySelectorAll('.nav-btn');
+  const map = ['overview','f1','f2','f3','global','personas'];
+  btns[map.indexOf(id)].classList.add('active');
+}
+
+function toggleCard(card) {
+  const wasOpen = card.classList.contains('open');
+  card.classList.toggle('open', !wasOpen);
+}
+</script>
